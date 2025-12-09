@@ -1,0 +1,205 @@
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import * as readingService from "../../Services/ReadingApi";
+import ExamMarkdownRenderer, {
+  renderMarkdownToHtmlAndAnswers,
+} from "../../Components/Exam/ExamMarkdownRenderer.jsx";
+import styles from "./AddReading.module.css";
+import {
+  FileText,
+  Pencil,
+  PlusCircle,
+  CheckCircle,
+  XCircle,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import ContentTextBox from "../../Components/Exam/ContentTextBox.jsx";
+import QuestionTextBox from "../../Components/Exam/QuestionTextBox.jsx";
+
+export default function AddReading() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const exam = location.state?.exam;
+  const skill = location.state?.skill;
+
+  const [readingContent, setReadingContent] = useState("");
+  const [readingQuestion, setReadingQuestion] = useState("");
+  const [status, setStatus] = useState({ icon: null, message: "" });
+  const [showAnswers, setShowAnswers] = useState(true);
+
+  useEffect(() => {
+    if (skill) {
+      setReadingContent(skill.readingContent || "");
+      setReadingQuestion(skill.readingQuestion || "");
+    }
+  }, [skill]);
+
+  // ✅ FIXED handleSubmit
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ icon: <FileText size={16} />, message: "Processing..." });
+
+    try {
+      // 1️⃣ First render without readingId (uses "X_q#" keys)
+      const { html, answers } = renderMarkdownToHtmlAndAnswers(readingQuestion);
+
+      const payload = {
+        examId: exam.examId,
+        readingContent,
+        readingQuestion,
+        readingType: "Markdown",
+        displayOrder: skill?.displayOrder || 1,
+        correctAnswer: JSON.stringify(answers), // temporary (X_q#)
+        questionHtml: html,
+      };
+
+      let saved;
+      if (skill) {
+        // Update existing reading
+        await readingService.update(skill.readingId, payload);
+        saved = { readingId: skill.readingId };
+        setStatus({
+          icon: <CheckCircle color="green" size={16} />,
+          message: "Updated successfully!",
+        });
+      } else {
+        // Add new reading (get real readingId)
+        saved = await readingService.add(payload);
+        setStatus({
+          icon: <CheckCircle color="green" size={16} />,
+          message: "Added successfully!",
+        });
+      }
+
+      // 2️⃣ Regenerate BOTH HTML + correct answers using real readingId
+      const newId = saved?.readingId;
+      if (newId) {
+        const { html: fixedHtml, answers: fixedAnswers } =
+          renderMarkdownToHtmlAndAnswers(readingQuestion, newId);
+
+        await readingService.update(newId, {
+          ...payload,
+          questionHtml: fixedHtml,
+          correctAnswer: JSON.stringify(fixedAnswers), // ✅ fixed IDs (e.g. "6_q1")
+        });
+      }
+
+      setTimeout(() => navigate(-1), 1000);
+    } catch (err) {
+      console.error(err);
+      setStatus({
+        icon: <XCircle color="red" size={16} />,
+        message: "Failed to save question.",
+      });
+    }
+  };
+
+  return (
+    <div className={styles.container}>
+      {/* ===== Header ===== */}
+      <header className={styles.header}>
+        <h2>
+          <FileText size={22} style={{ marginRight: 6 }} />
+          {skill ? (
+            <>
+              <Pencil size={18} style={{ marginRight: 6 }} /> Edit Reading for{" "}
+              {exam?.examName}
+            </>
+          ) : (
+            <>
+              <PlusCircle size={18} style={{ marginRight: 6 }} /> Add Reading
+              for {exam?.examName}
+            </>
+          )}
+        </h2>
+      </header>
+
+      {/* ===== Layout ===== */}
+      <div className={styles.grid}>
+        {/* ===== Left: Form ===== */}
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <ContentTextBox
+            label="Passage / Content"
+            value={readingContent}
+            onChange={setReadingContent}
+            rows={6}
+            placeholder="Write the reading passage here..."
+          />
+
+          <QuestionTextBox
+            value={readingQuestion}
+            onChange={setReadingQuestion}
+          />
+
+          <div className={styles.buttons}>
+            <button type="submit" className={styles.btnPrimary}>
+              {skill ? (
+                <>
+                  <Pencil size={16} style={{ marginRight: 6 }} /> Update
+                  Question
+                </>
+              ) : (
+                <>
+                  <PlusCircle size={16} style={{ marginRight: 6 }} /> Add
+                  Question
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft size={16} style={{ marginRight: 6 }} /> Back
+            </button>
+          </div>
+
+          {status.message && (
+            <p className={styles.status}>
+              {status.icon}
+              <span style={{ marginLeft: 6 }}>{status.message}</span>
+            </p>
+          )}
+        </form>
+
+        {/* ===== Right: Preview ===== */}
+        <div className={styles.preview}>
+          <div className={styles.previewHeader}>
+            <h3>Live Preview</h3>
+            <button
+              onClick={() => setShowAnswers((v) => !v)}
+              className={`${styles.btnToggle} ${
+                showAnswers ? styles.show : styles.hide
+              }`}
+            >
+              {showAnswers ? (
+                <>
+                  <EyeOff size={14} style={{ marginRight: 4 }} /> Hide Answers
+                </>
+              ) : (
+                <>
+                  <Eye size={14} style={{ marginRight: 4 }} /> Show Answers
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className={styles.previewBox}>
+            {readingQuestion ? (
+              <ExamMarkdownRenderer
+                markdown={readingQuestion}
+                showAnswers={showAnswers}
+              />
+            ) : (
+              <p className={styles.placeholder}>
+                Type markdown question to preview...
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,489 @@
+/* ================================================
+   MAIN EXAM WRAPPER
+================================================ */
+.examWrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+/* ================================================
+   TOP HEADER
+================================================ */
+.topHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.backBtn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.backBtn:hover {
+  background: #5a6268;
+}
+
+.examTitle {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+/* ================================================
+   LAYOUT SWITCH BUTTON
+================================================ */
+.switchLayoutButton {
+  margin-left: 12px;
+  background: #2563eb;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.switchLayoutButton:hover {
+  background: #1d4ed8;
+}
+
+/* ================================================
+   ORIGINAL LISTENING EXAM LAYOUT (CENTER PANEL)
+================================================ */
+.middleGrid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(740px, 920px) 1fr;
+  background: #fff;
+}
+
+.middleRail {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 80px;
+}
+
+.questionCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 10px 20px rgba(2, 6, 23, 0.04);
+  text-align: left;
+}
+
+.highlightMode {
+  user-select: text;
+}
+.highlightMode ::selection {
+  background-color: #fef08a;
+  color: #000;
+}
+
+.passageTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 12px;
+}
+
+.noQuestionBox {
+  padding: 40px;
+  text-align: center;
+  color: #666;
+}
+
+/* Audio bar under question card */
+.audioPlaybarWrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  padding: 8px 0 4px 0;
+  margin-top: 12px;
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.audioPlaybar {
+  width: 100%;
+  height: 40px;
+}
+.noAudioSmall {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* ================================================
+   ORIGINAL LISTENING BOTTOM NAVIGATION
+================================================ */
+.bottomNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 20px;
+  border-top: 1px solid #ddd;
+  background: #fafafa;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  gap: 12px;
+}
+
+.navScrollContainer {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  flex: 0 1 auto;
+  padding: 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #ccc transparent;
+}
+
+.navScrollContainer::-webkit-scrollbar {
+  height: 6px;
+}
+.navScrollContainer::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.navSection:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.navSectionTitle {
+  font-weight: 600;
+  font-size: 12px;
+  color: #374151;
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.navSectionTitleActive {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.navQuestions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.navButton {
+  border: 1px solid #ccc;
+  background: white;
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 32px;
+}
+.navButton:hover {
+  background: #f1f5f9;
+}
+
+.completedNavButton {
+  border-color: #22c55e;
+  background: #ecfdf5;
+  color: #166534;
+  font-weight: 600;
+}
+
+.unansweredNavButton {
+  border-color: #d1d5db;
+  background: #ffffff;
+  color: #6b7280;
+}
+
+.activeNavButton {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+/* Highlight + Complete buttons */
+.highlightButton,
+.completeButton {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.highlightButton {
+  background: #6b7280;
+  color: white;
+}
+.highlightButton:hover {
+  background: #4b5563;
+}
+.highlightButtonActive {
+  background: #3b82f6;
+}
+.completeButton {
+  background: #16a34a;
+  color: white;
+}
+.completeButton:hover {
+  background: #15803d;
+}
+
+/* ================================================
+   READING-STYLE LAYOUT (NEW)
+================================================ */
+.readingMainContent {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Reading-like left panel */
+.leftPanel {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  border-right: 1px solid #e0e0e0;
+  background: #ffffff;
+}
+
+/* Reading-like right panel */
+.rightPanel {
+  flex: 1;
+  padding: 24px;
+  padding-top: 0;
+  overflow-y: auto;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.rightPanel > * {
+  align-self: stretch;
+}
+
+/* Transcript area */
+.passageContent {
+  line-height: 1.7;
+  color: #333;
+  text-align: justify;
+}
+.passageContent p {
+  margin-bottom: 16px;
+}
+
+/* Audio in reading layout */
+.audioPlayer {
+  width: 100%;
+  margin: 12px 0 20px 0;
+  border-radius: 6px;
+}
+
+/* Right panel dock (for markdown) */
+.rightPanelDock {
+  width: 100%;
+  margin: 0;
+}
+
+/* ================================================
+   READING-STYLE BOTTOM NAVIGATION
+   (Used only in Listening RESULT PAGE)
+================================================ */
+.bottomNav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 20px;
+  border-top: 1px solid #ddd;
+  background: #fafafa;
+  gap: 12px;
+}
+
+.bottomNavList {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.bottomNavList::-webkit-scrollbar {
+  height: 6px;
+}
+.bottomNavList::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.partCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  min-width: 140px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.partCardActive {
+  border-color: #2563eb;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.partTitle {
+  font-weight: 600;
+  font-size: 12px;
+  color: #374151;
+}
+.partTitleActive {
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.questionNumberList {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.questionBtn {
+  border: 1px solid #ccc;
+  background: white;
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 4px;
+  min-width: 32px;
+}
+.questionBtnCorrect {
+  border-color: #22c55e;
+  background: #ecfdf5;
+  color: #166534;
+  font-weight: 600;
+}
+.questionBtnIncorrect {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.backToListButton {
+  margin-left: auto;
+  background: #16a34a;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* ================================================
+   HIGHLIGHT SYSTEM (RESULT PAGE)
+================================================ */
+:global(.passageHighlight) {
+  background-color: #fef08a !important;
+  border-radius: 2px;
+}
+:global(.passageHighlight *) {
+  background: transparent !important;
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 10px 6px rgba(255, 193, 7, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+  }
+}
+:global(.pulseOnce) {
+  animation: pulseGlow 1.2s ease-out 1;
+}
+
+/* ================================================
+   LOADING + CENTER STATES
+================================================ */
+.fullscreenCenter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 60vh;
+  text-align: center;
+}
+
+.loadingSpinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.progressBar {
+  width: 300px;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  background: #2563eb;
+  transition: width 0.3s ease;
+}

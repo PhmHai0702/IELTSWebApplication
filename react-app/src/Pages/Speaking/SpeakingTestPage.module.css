@@ -1,0 +1,723 @@
+/* ===============================
+   🎯 SPEAKING TEST PAGE (Cleaned)
+   =============================== */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background-color: #f9fafb;
+  min-height: calc(100vh - 80px);
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.titleSection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.titleIcon {
+  color: #2563eb;
+  background: #e0f2fe;
+  border-radius: 10px;
+  padding: 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0 !important;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #2563eb;
+  font-weight: 500;
+}
+
+/* ---------- Layout ---------- */
+.mainContent {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  margin-top: 8px;
+  height: calc(100vh - 160px);
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+/* ---------- Question Panel ---------- */
+.questionPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.questionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.questionHeader h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+h3 {
+  margin-bottom: 0 !important;
+}
+
+.questionContent {
+  display: flex;
+  align-items: center; /* Align vertically */
+  justify-content: center; /* Keep text left-aligned */
+  gap: 10px; /* Space between text and button */
+  margin-top: 10px;
+}
+
+.questionContent p {
+  font-size: 1rem;
+  color: #334155;
+  line-height: 1.6;
+  margin: 0;
+  flex: 1;
+  max-width: 480px;
+  font-size: large;
+}
+
+.playBtn {
+  background: #e0f2fe;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #2563eb;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.1s ease;
+  padding: 0%;
+}
+
+.playBtn:hover {
+  background: #bfdbfe;
+  transform: scale(1.05);
+}
+
+/* ---------- Recording ---------- */
+.recordBtn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  font-size: 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.2s;
+  margin-top: 10%;
+  max-width: 25%;
+  display: flex;
+  justify-content: center;
+  margin-left: 38%;
+}
+
+.recordBtn:hover {
+  background: #2563eb;
+}
+
+.recording {
+  background: #dc2626 !important;
+}
+
+/* ---------- Audio ---------- */
+.audioPlayer {
+  /* margin-top: 16px; */
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.audioInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+/* ---------- Popup ---------- */
+.prepPopup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+  z-index: 50;
+}
+
+.prepPopupBox {
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.1rem;
+}
+
+/* ---------- Notes ---------- */
+.notePanel {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  height: 100%;
+}
+
+.notePanel h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+
+.notePanel textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #334155;
+  background: #f8fafc;
+}
+
+.notePanel textarea:focus {
+  outline: 2px solid #2563eb;
+  background: #ffffff;
+}
+
+/* ---------- Result ---------- */
+.resultBox {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 1.2rem;
+  margin-top: 1rem;
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.feedbackText {
+  margin-top: 1rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+/* ---------- Score Chips ---------- */
+.scoreContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.scoreChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  min-width: 90px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.scoreChip strong {
+  margin-left: 6px;
+  font-size: 15px;
+}
+
+.scoreChip.overall {
+  background: rgba(34, 197, 94, 0.15);
+  color: #059669;
+}
+
+.scoreChip.pron {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.scoreChip.grammar {
+  background: rgba(234, 179, 8, 0.15);
+  color: #ca8a04;
+}
+
+.scoreChip.fluency {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.scoreChip.coherence {
+  background: rgba(45, 212, 191, 0.15);
+  color: #0d9488;
+}
+
+/* ---------- User Answer ---------- */
+.userAnswerSection {
+  margin-top: 0;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.userAnswerSection h4 {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transcriptText {
+  font-size: 15px;
+  color: #111827;
+  line-height: 1.6;
+}
+
+.transcriptTextMuted {
+  font-size: 15px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* ---------- Retake ---------- */
+.recordAgainBtn {
+  background: #0380fe;
+  border: 1px solid #cbd5e1;
+  padding: 10px 16px;
+  border-radius: 10px;
+  color: #fdfdfd;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s;
+}
+
+.recordAgainBtn:hover {
+  background: #e2e8f0;
+}
+
+.recording:active {
+  transform: scale(0.97);
+  background-color: #ef4444;
+}
+/* ---------- Dynamic Section ---------- */
+.dynamicSection {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin-top: 0;
+}
+.navBar {
+  margin-top: 20px;
+  border-top: 1px solid #ddd;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.partTabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.partTab {
+  background: #f3f4f6;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.activePart {
+  background: #2563eb;
+  color: white;
+}
+
+.navControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navBtn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.navBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.navInfo {
+  font-weight: 600;
+}
+.chatPanel {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+  height: 100%;
+}
+
+.chatBox {
+  flex: 1;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  max-height: 500px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.chatPlaceholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.chatMessage {
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.userMsg {
+  background: #dbeafe;
+  align-self: flex-end;
+  border: 1px solid #93c5fd;
+}
+
+.botMsg {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.chatTyping {
+  font-style: italic;
+  color: #9ca3af;
+  padding: 4px;
+}
+
+.chatActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chatBtn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.chatBtn:hover {
+  background: #1d4ed8;
+}
+.botMsg > div {
+  width: 100%;
+}
+
+.botMsg :global(.vocabContainer) {
+  margin-top: 8px;
+}
+.resultBox {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 1.2rem;
+  margin-top: 1rem;
+
+  max-height: 450px; /* tùy chỉnh theo layout của bạn */
+  overflow-y: auto; /* bật cuộn dọc */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+/* ============================
+   🌟 AI FEEDBACK SECTION
+   ============================ */
+
+.aiSection {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Title */
+.aiSection h4 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Overview paragraph */
+.aiOverview {
+  background: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  color: #334155;
+  line-height: 1.55;
+}
+
+/* Section subtitles */
+.aiSubTitle {
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* UL lists */
+.aiList {
+  margin: 0;
+  padding-left: 20px;
+  margin-bottom: 12px;
+}
+
+.aiList li {
+  margin-bottom: 6px;
+  color: #334155;
+}
+
+/* Advice box */
+.aiAdviceBox {
+  background: #fff7ed;
+  border-left: 4px solid #f97316;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #7c2d12;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+/* Vocabulary suggestion */
+.vocabSuggestBox {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 10px;
+}
+
+.vocabSuggestBox h4 {
+  margin-bottom: 10px;
+  font-size: 1.15rem;
+  color: #166534;
+}
+
+.vocabItem {
+  margin-bottom: 12px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+  border-radius: 10px;
+}
+
+.vocabItem strong {
+  color: #065f46;
+}
+
+.vocabExplain {
+  margin-top: 4px;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+/* ---------- Result Header ---------- */
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* đẩy nút sang phải */
+  margin-bottom: 16px;
+}
+
+.resultLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Retake button in header */
+.retakeBtn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.retakeBtn:hover {
+  background: #1d4ed8;
+  transform: scale(1.03);
+}
+
+.retakeBtn:active {
+  transform: scale(0.97);
+}
+/* ============================
+   📌 Sticky Header Result Box
+   ============================ */
+
+.resultBox {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 0; /* bỏ padding để chia header/body rõ ràng */
+  display: flex;
+  flex-direction: column;
+  height: 350px; /* bạn chỉnh tùy UI */
+  overflow: hidden; /* ngăn cuộn toàn box */
+}
+
+/* Header cố định */
+.resultHeader {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0; /* không bị co khi body cuộn */
+  background: white;
+  z-index: 2;
+}
+
+/* Body cuộn riêng */
+.resultBody {
+  padding: 0 20px 20px 20px;
+  flex: 1;
+  overflow-y: auto; /* chỉ phần này cuộn */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+.recordHint {
+  text-align: center;
+  margin: 100px 0 30px 0;
+  font-size: 16px;
+  color: #475569; /* slate-600 */
+  font-weight: 400;
+  line-height: 1.5;
+
+  animation: fadeIn 0.3s ease;
+}
+
+/* Optional: fade-in animation cho mượt */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

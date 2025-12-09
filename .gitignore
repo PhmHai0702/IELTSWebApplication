@@ -1,0 +1,206 @@
+###########################
+# Visual Studio / .NET
+###########################
+/WebAPI/.vs
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+artifacts/
+
+# NuGet
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+project.assets.json
+project.nuget.cache
+*.snupkg
+*.nuspec
+
+# Rider / JetBrains
+.idea/
+
+###########################
+# React / Node.js
+###########################
+node_modules/
+build/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# dotenv environment
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.development
+*.env
+
+###########################
+# 🐳 Docker
+###########################
+# Docker override files (thường chứa secrets)
+docker-compose.override.yml
+docker-compose.*.local.yml
+docker-compose.*.override.yml
+
+# Docker volumes và data
+docker-data/
+docker-volumes/
+*.docker-data
+*.volume
+
+# Docker logs
+docker.log
+docker-compose.log
+*.docker.log
+
+# Docker build cache
+.docker/
+
+# Docker build outputs
+WebAPI/out/
+out/
+*.docker-build
+
+# Docker secrets
+docker-secrets/
+*.docker-secret
+secrets/
+*.secret
+
+# Docker deployment scripts với credentials
+deploy-to-gcp.sh
+deploy.sh
+*.deploy.sh
+!deploy-to-gcp.sh.example
+
+###########################
+# ☁️ Google Cloud Platform
+###########################
+# GCP Service Account Keys (JSON files với credentials)
+*-service-account*.json
+*service-account*.json
+*key*.json
+*gcp-credentials*.json
+*google-credentials*.json
+credentials.json
+gcp-credentials.json
+google-credentials.json
+service-account-key.json
+*-key.json
+account-key.json
+
+# GCP config files với secrets
+gcp-config.json
+google-cloud-config.json
+cloud-config.json
+
+# GCP Application Default Credentials
+.gcloud/
+.gcloudignore
+gcloud-config/
+
+# GCP CLI config
+~/.config/gcloud/
+.gcloud/
+
+# GCP deployment configs với secrets
+.gcloudignore.local
+gcloud-deploy-config.json
+cloudbuild.yaml.local
+
+# Artifact Registry credentials
+.artifact-registry/
+
+###########################
+# Misc
+###########################
+*.db
+*.db-shm
+*.db-wal
+*.cache
+*.log
+WebAPI/WebAPI/appsettings.Development.json
+Combined_Comment_Flow_Sequence_Diagram.puml
+Create_Forum_Post_Sequence_Diagram.puml
+Forum_System_Class_Diagram.puml
+Handle_Report_Flow_Sequence_Diagram.puml
+Moderator_Management_Class_Diagram.puml
+test_reading_example.md
+WebAPI/WebAPI/appsettings.json
+WebAPI/WebAPI/WebAPI.sln
+WebAPI/WebAPI/WebAPI.sln
+WebAPI/WebAPI/.vs/WebAPI/config/applicationhost.config
+WebAPI/WebAPI/.vs/WebAPI/DesignTimeBuild/.dtbcache.v2
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/6b5efcbe-473e-4c9e-bf87-49dd45f166e0.vsidx
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/2405db14-eade-4f00-8eb0-a73ef115e557.vsidx
+WebAPI/WebAPI/.vs/WebAPI/v17/DocumentLayout.backup.json
+WebAPI/WebAPI/.vs/WebAPI/v17/DocumentLayout.json
+WebAPI/WebAPI/WebAPI.sln
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/5995458d-01d2-42e0-b80e-e73fd4feb2a7.vsidx
+
+###########################
+# 🧪 Unit Test & Coverage
+###########################
+# xUnit, NUnit, MSTest output
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.testsettings
+
+# Local coverage data
+*.cobertura.xml
+*.opencover.xml
+*.lcov
+*.info
+
+# Visual Studio test discovery cache
+.vstest/
+*.vsmdi
+
+# Global test folders
+
+###########################
+# Local backups or temp files
+###########################
+*.tmp
+*.bak
+*.swp
+~$*
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/8814c744-ee1d-43f8-bda2-f24e658d8aa5.vsidx
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/0c069fcd-23ac-4643-9a17-729ddc69e483.vsidx
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/dd824764-db25-463e-b27f-8785ce2041b4.vsidx
+WebAPI/WebAPI/.vs/WebAPI/FileContentIndex/eb749e08-f5b4-41c5-bd0c-b36acb2fb175.vsidx
+# Ignore test results and coverage output
+/WebAPI/coveragereport/
+/WebAPI.Tests/TestResults/
+/WebAPI.Tests/TestResults/*
+/WebAPI.Tests/coverage/
+/WebAPI.Tests/coverage/*
+# ===== GitHub Actions / Workflows =====
+
+/WebAPI/coveragereport
+todo_file.md
+
+.fake
+WebAPI/WebAPI.Tests/Prompts/EmailServiceTestsPromptDesign.md
+WebAPI/WebAPI.Tests/Prompts/ModeratorControllerIntegrationTestsPromptDesign.md
+WebAPI/WebAPI.Tests/Prompts/OtpServiceTestsPromptDesign.md
+WebAPI/WebAPI.Tests/Prompts/PasswordServiceTestsPromptDesign.md

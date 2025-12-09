@@ -1,0 +1,104 @@
+.right-sidebar {
+  flex: 1;
+  max-width: 300px;
+}
+
+.sidebar-section {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.sidebar-icon {
+  font-size: 20px;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f8f9fa;
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sidebar-item:hover {
+  background-color: #f8f9fa;
+}
+
+.sidebar-item.clickable {
+  cursor: pointer;
+  color: #007bff;
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.sidebar-item.clickable:hover {
+  background-color: #e3f2fd;
+  color: #0056b3;
+  transform: translateX(2px);
+}
+
+/* Pinned posts styling */
+.sidebar-item.pinned {
+  background-color: #fff3cd;
+  border-left: 3px solid #ffc107;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.sidebar-item.pinned:hover {
+  background-color: #ffeaa7;
+  transform: translateX(2px);
+}
+
+.pin-icon {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+/* Post title and votes layout - scoped for sidebar */
+/* Increase specificity without !important by scoping more specifically */
+.right-sidebar .sidebar-item.clickable .sidebar-post-title,
+.right-sidebar .sidebar-item .sidebar-post-title {
+  font-weight: 500;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.post-votes {
+  font-size: 14px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sidebar-item:last-child {
+  border-bottom: none;
+}

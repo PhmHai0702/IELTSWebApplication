@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "WebAPI.Tests": {
+      "commandName": "Project"
+    }
+  }
+}

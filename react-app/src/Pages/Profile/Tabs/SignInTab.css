@@ -1,0 +1,131 @@
+/* ===== Container ===== */
+.signin-table-container {
+  width: 100%;
+}
+
+.signin-table-container h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+  margin-bottom: 24px;
+}
+
+/* ===== Table Wrapper (scrollable box) ===== */
+.signin-table-wrapper {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 480px;
+  scroll-behavior: smooth;
+  z-index: 0;
+}
+
+/* ===== Scrollbar ===== */
+.signin-table-wrapper::-webkit-scrollbar {
+  width: 8px;
+}
+.signin-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+.signin-table-wrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+.signin-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ===== Sticky Header ===== */
+.signin-table thead {
+  background: #f9fafb;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* ===== Table ===== */
+.signin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.signin-table th {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  background: #f9fafb;
+}
+
+.signin-table th svg {
+  vertical-align: middle;
+  margin-right: 6px;
+  color: #2563eb;
+}
+
+/* ===== Table Body ===== */
+.signin-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #374151;
+  vertical-align: top;
+}
+
+.signin-table tr:hover {
+  background: #f3f6ff;
+  transition: 0.2s ease;
+}
+
+/* ===== Time Cell ===== */
+.time-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.main-time {
+  font-weight: 600;
+  color: #111827;
+}
+
+.sub-time {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* ===== Device ===== */
+.device-cell {
+  font-style: italic;
+  color: #374151;
+}
+
+/* ===== Bottom Fade ===== */
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+  .signin-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .signin-table {
+    min-width: 600px;
+  }
+
+  .signin-table th,
+  .signin-table td {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+}
