@@ -123,13 +123,14 @@ export default function SpeakingPage() {
   return (
     <AppLayout title="Speaking" sidebar={<GeneralSidebar />}>
       <div className={styles.container}>
+        <h2 className={styles.pageTitle}>IELTS Speaking</h2>
+
         {loading && <div className={styles.stateText}>Loading…</div>}
         {!loading && error && <div className={styles.errorText}>{error}</div>}
 
         {!loading && !error && (
-          <div className={styles.examsSection}>
-            <h3 className={styles.sectionTitle}>Speaking Tests</h3>
-
+          <>
+            {/* Search bar */}
             <div style={{ marginBottom: "20px" }}>
               <SearchBar onSearch={handleSearch} />
             </div>
@@ -157,20 +158,32 @@ export default function SpeakingPage() {
                 </div>
               )}
             </div>
-          </div>
+          </>
         )}
       </div>
 
       {activeExam && (
-        <ExamSkillModal
-          exam={activeExam}
-          tasks={examTasks}
-          loading={loadingDetail}
-          onStartFullTest={handleStartFullTest}
-          onStartIndividual={handleStartIndividual}
-          onClose={() => setActiveExam(null)}
-          skillType="Speaking"
-        />
+        <>
+          {/* Loading overlay for exam data */}
+          {loadingDetail && (
+            <div className={styles.loadingOverlay}>
+              <div className={styles.loadingBox}>
+                <div className={styles.spinner}></div>
+                <p>Please wait, loading exam data…</p>
+              </div>
+            </div>
+          )}
+
+          <ExamSkillModal
+            exam={activeExam}
+            tasks={examTasks}
+            loading={loadingDetail}
+            onStartFullTest={handleStartFullTest}
+            onStartIndividual={handleStartIndividual}
+            onClose={() => setActiveExam(null)}
+            skillType="Speaking"
+          />
+        </>
       )}
 
       <ConfirmationPopup

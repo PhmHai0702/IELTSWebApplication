@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { User } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { User, Crown, Calendar } from "lucide-react";
 import { compressAndUploadImage } from "../../../utils/ImageHelper";
 import { updateUser } from "../../../Services/UserApi";
 import ChangePasswordModal from "../../../Components/Auth/ChangePasswordModal";
@@ -11,6 +11,21 @@ export default function ProfileTab({ user, profileData, setProfileData }) {
   const [hasChanges, setHasChanges] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+
+  // Debug: Log user VIP status
+  useEffect(() => {
+    if (user) {
+      console.log("[ProfileTab] User data:", user);
+      console.log("[ProfileTab] User isVip:", user.isVip);
+      console.log("[ProfileTab] User isvip (lowercase):", user.isvip);
+      console.log("[ProfileTab] User vipExpireAt:", user.vipExpireAt);
+      console.log("[ProfileTab] User object keys:", Object.keys(user));
+    }
+  }, [user]);
+
+  // Get VIP status - handle both camelCase and lowercase
+  const isVip = user?.isVip || user?.isvip || false;
+  const vipExpireAt = user?.vipExpireAt || user?.vipExpireAt;
 
   // ===== Handle input changes =====
   const handleChange = (e) => {
@@ -107,6 +122,38 @@ export default function ProfileTab({ user, profileData, setProfileData }) {
             value={profileData.accountName}
             onChange={handleChange}
           />
+        </div>
+
+        {/* ===== VIP Status ===== */}
+        <div className="form-group">
+          <label>VIP Membership</label>
+          <div className="vip-status-container">
+            {isVip ? (
+              <div className="vip-status-active">
+                <Crown size={20} className="vip-icon" />
+                <div className="vip-info">
+                  <span className="vip-label">VIP Active</span>
+                  {vipExpireAt && (
+                    <span className="vip-expiry">
+                      Expires: {new Date(vipExpireAt).toLocaleDateString("vi-VN", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="vip-status-inactive">
+                <Crown size={20} className="vip-icon-inactive" />
+                <span className="vip-label">Not a VIP member</span>
+                <a href="/vipplans" className="vip-upgrade-link">
+                  Upgrade to VIP
+                </a>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* ===== Avatar ===== */}

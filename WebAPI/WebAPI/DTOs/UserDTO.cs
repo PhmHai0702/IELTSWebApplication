@@ -1,4 +1,6 @@
-﻿namespace WebAPI.DTOs
+﻿using System.Text.Json.Serialization;
+
+namespace WebAPI.DTOs
 {
     public class UserDTO
     {
@@ -10,6 +12,12 @@
         public string? Lastname { get; set; }
         public string Role { get; set; } = "user";
         public string? Avatar { get; set; }
+        
+        [JsonPropertyName("isVip")]
+        public bool IsVip { get; set; }
+        
+        [JsonPropertyName("vipExpireAt")]
+        public DateTime? VipExpireAt { get; set; }
     }
 
     public class UserContextDTO

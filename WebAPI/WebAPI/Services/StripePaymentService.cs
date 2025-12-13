@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Stripe;
 using Stripe.Checkout;
 using WebAPI.Models;
 using WebAPI.Repositories;
@@ -23,9 +24,39 @@ namespace WebAPI.Services.Payments
             var plan = _planRepo.GetById(planId)
                 ?? throw new InvalidOperationException($"VIP plan {planId} not found.");
 
+            // Validate Stripe configuration
+            var secretKey = _config["Stripe:SecretKey"];
+            if (string.IsNullOrEmpty(secretKey) || secretKey == "YOUR_STRIPE_SECRET_KEY")
+            {
+                throw new InvalidOperationException(
+                    "Stripe SecretKey is not configured. Please set 'Stripe:SecretKey' in appsettings.json with your actual Stripe secret key.");
+            }
+
+            // Validate key format (must start with sk_test_ or sk_live_)
+            if (!secretKey.StartsWith("sk_test_") && !secretKey.StartsWith("sk_live_"))
+            {
+                throw new InvalidOperationException(
+                    $"Invalid Stripe SecretKey format. Secret Key must start with 'sk_test_' (for test) or 'sk_live_' (for production). " +
+                    $"Your key starts with '{secretKey.Substring(0, Math.Min(3, secretKey.Length))}...'. " +
+                    $"Please get your Secret Key from: https://dashboard.stripe.com/test/apikeys (for test) or https://dashboard.stripe.com/apikeys (for live)");
+            }
+
+            // Ensure Stripe API key is set before making API calls
+            if (string.IsNullOrEmpty(StripeConfiguration.ApiKey))
+            {
+                StripeConfiguration.ApiKey = secretKey;
+            }
+
             var domain = _config["Stripe:Domain"];
-            var successUrl = GetUrl("Stripe:SuccessUrl", "payment-success");
-            var cancelUrl = GetUrl("Stripe:CancelUrl", "payment-cancel");
+            var successUrlBase = GetUrl("Stripe:SuccessUrl", "payment-success");
+            // Stripe will automatically append ?session_id=xxx to the success URL
+            var successUrl = successUrlBase.Contains("?") 
+                ? $"{successUrlBase}&success=true" 
+                : $"{successUrlBase}?success=true";
+            var cancelUrlBase = GetUrl("Stripe:CancelUrl", "payment-cancel");
+            var cancelUrl = cancelUrlBase.Contains("?") 
+                ? $"{cancelUrlBase}&canceled=true" 
+                : $"{cancelUrlBase}?canceled=true";
 
             if (string.IsNullOrEmpty(domain) || string.IsNullOrEmpty(successUrl) || string.IsNullOrEmpty(cancelUrl))
                 throw new InvalidOperationException("Stripe URLs not configured correctly.");
@@ -64,16 +95,30 @@ namespace WebAPI.Services.Payments
                 }
             };
 
-            // Mock-safe: avoid real call in unit test
             try
             {
                 var session = _sessionService.Create(options);
-                return session?.Url ?? string.Empty;
+                if (session == null || string.IsNullOrEmpty(session.Url))
+                {
+                    throw new InvalidOperationException("Stripe checkout session creation failed: No session URL returned.");
+                }
+                return session.Url;
             }
-            catch
+            catch (StripeException ex)
             {
-                // In test, Stripe key missing will throw – catch to make safe
-                return "https://example.com/payment-success";
+                Console.WriteLine($"[StripePayment] Stripe API error: {ex.Message}");
+                Console.WriteLine($"[StripePayment] Error type: {ex.StripeError?.Type}, Code: {ex.StripeError?.Code}");
+                throw new InvalidOperationException(
+                    $"Failed to create Stripe checkout session: {ex.Message}. " +
+                    $"Please check your Stripe SecretKey configuration.", ex);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[StripePayment] Unexpected error: {ex.Message}");
+                Console.WriteLine($"[StripePayment] Stack trace: {ex.StackTrace}");
+                throw new InvalidOperationException(
+                    $"An error occurred while creating checkout session: {ex.Message}. " +
+                    $"Please check your Stripe configuration.", ex);
             }
         }
 
@@ -83,7 +128,15 @@ namespace WebAPI.Services.Payments
             if (!string.IsNullOrEmpty(url)) return url;
 
             var domain = _config["Stripe:Domain"];
-            return string.IsNullOrEmpty(domain) ? throw new InvalidOperationException("Domain not configured.") : $"{domain}/{fallbackPath}";
+            if (string.IsNullOrEmpty(domain))
+            {
+                throw new InvalidOperationException(
+                    $"Stripe configuration missing. Please set 'Stripe:Domain' in appsettings.json. " +
+                    $"Alternatively, set '{key}' directly. " +
+                    $"Example: \"Stripe\": {{ \"Domain\": \"https://localhost:5173\" }}");
+            }
+            
+            return $"{domain}/{fallbackPath}";
         }
 
         private static bool IsZeroDecimalCurrency(string currency)

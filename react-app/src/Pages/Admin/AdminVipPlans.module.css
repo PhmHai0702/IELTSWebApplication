@@ -53,6 +53,32 @@
   color: #9ca3af;
 }
 
+.descriptionTextarea {
+  flex: 1 1 100%;
+  min-width: 100%;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.descriptionTextarea:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.descriptionTextarea::placeholder {
+  color: #9ca3af;
+}
+
 .submitBtn {
   background: #2563EB;
   color: #fff;
@@ -118,6 +144,22 @@ th {
 
 tbody tr:hover {
   background-color: #f8f9fa;
+}
+
+.descriptionCell {
+  max-width: 400px;
+  vertical-align: top;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.descriptionContent {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  line-height: 1.6;
+  color: #4b5563;
+  font-size: 13px;
+  padding: 0;
 }
 
 .editBtn {

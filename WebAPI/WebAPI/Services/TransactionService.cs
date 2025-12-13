@@ -296,7 +296,8 @@ namespace WebAPI.Services
                 ProviderTxnId = t.ProviderTxnId,
                 Purpose = t.Purpose,
                 Status = t.Status,
-                CreatedAt = t.CreatedAt
+                CreatedAt = t.CreatedAt,
+                PlanId = t.PlanId ?? 0
             };
         }
 
@@ -312,7 +313,8 @@ namespace WebAPI.Services
                 ProviderTxnId = t.ProviderTxnId,
                 Purpose = t.Purpose,
                 Status = t.Status,
-                CreatedAt = t.CreatedAt
+                CreatedAt = t.CreatedAt,
+                PlanId = t.PlanId ?? 0
             };
         }
     }

@@ -38,7 +38,9 @@ namespace WebAPI.Controllers
                 Firstname = user.Firstname,
                 Lastname = user.Lastname,
                 Role = user.Role,
-                Avatar = user.Avatar
+                Avatar = user.Avatar,
+                IsVip = user.IsVip,
+                VipExpireAt = user.VipExpireAt
             };
         }
 
@@ -57,7 +59,9 @@ namespace WebAPI.Controllers
                 Firstname = user.Firstname,
                 Lastname = user.Lastname,
                 Role = user.Role,
-                Avatar = user.Avatar
+                Avatar = user.Avatar,
+                IsVip = user.IsVip,
+                VipExpireAt = user.VipExpireAt
             };
         }
 

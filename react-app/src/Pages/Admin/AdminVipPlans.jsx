@@ -100,13 +100,14 @@ export default function AdminVipPlans() {
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
-            <input
-              type="text"
+            <textarea
+              className={styles.descriptionTextarea}
               placeholder="Description (optional)"
               value={form.description}
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
               }
+              rows={4}
             />
             <button type="submit" className={styles.submitBtn}>
               {editing ? "Update" : "Add"} Plan
@@ -149,7 +150,13 @@ export default function AdminVipPlans() {
                   <td>{p.planName}</td>
                   <td>{p.durationDays} days</td>
                   <td>{p.price.toLocaleString()}</td>
-                  <td>{p.description || "-"}</td>
+                  <td className={styles.descriptionCell}>
+                    {p.description ? (
+                      <div className={styles.descriptionContent}>{p.description}</div>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
                   <td>{new Date(p.createdAt).toLocaleDateString("vi-VN")}</td>
                   <td>
                     <button

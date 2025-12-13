@@ -7,6 +7,10 @@ const API = axios.create({
   withCredentials: true,
 });
 
-export function createVipCheckout(planId) {
-  return API.post("/pay", { planId });
+export function createVipCheckout(planId, userId = null) {
+  const requestData = { planId };
+  if (userId) {
+    requestData.userId = userId;
+  }
+  return API.post("/pay", requestData);
 }
