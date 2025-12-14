@@ -192,6 +192,22 @@ export default function WritingTest() {
 
       await WritingApi.gradeWriting(gradeData);
 
+      // Lấy attemptId mới nhất sau khi grade
+      let latestAttemptId = null;
+      try {
+        const ExamApi = await import("../../Services/ExamApi");
+        const attempts = await ExamApi.getExamAttemptsByUser(user.userId);
+        const latestAttempt = attempts
+          .filter(a => a.examId === exam.examId)
+          .sort((a, b) => new Date(b.submittedAt || b.startedAt) - new Date(a.submittedAt || a.startedAt))[0];
+        if (latestAttempt) {
+          latestAttemptId = latestAttempt.attemptId;
+          console.log(`[WritingTestPage] Found latest attemptId: ${latestAttemptId}`);
+        }
+      } catch (err) {
+        console.warn("Failed to get attemptId after grade:", err);
+      }
+
       localStorage.removeItem(STORAGE_KEY);
 
       navigate("/writing/result", {
@@ -202,6 +218,7 @@ export default function WritingTest() {
           mode,
           originalAnswers: answers,
           isWaiting: true,
+          attemptId: latestAttemptId,
         },
       });
     } catch (err) {

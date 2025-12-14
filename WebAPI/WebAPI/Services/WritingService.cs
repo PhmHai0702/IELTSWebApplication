@@ -93,9 +93,40 @@ namespace WebAPI.Services
         private JsonDocument GradeSingle(int examId, int userId, WritingAnswerDTO ans)
         {
             var question = _writingRepo.GetById(ans.WritingId)?.WritingQuestion ?? "Unknown question";
-            var result = _openAI.GradeWriting(question, ans.AnswerText, ans.ImageUrl); // ✅ Interface
+            JsonDocument result;
+            
+            try
+            {
+                result = _openAI.GradeWriting(question, ans.AnswerText, ans.ImageUrl); // ✅ Interface
+                
+                // Kiểm tra xem result có chứa error không
+                if (result.RootElement.TryGetProperty("error", out var errorProp))
+                {
+                    var errorMsg = errorProp.GetString() ?? "Unknown error";
+                    Console.WriteLine($"[GradeSingle] OpenAI returned error: {errorMsg}");
+                    throw new Exception($"OpenAI grading failed: {errorMsg}");
+                }
+                
+                Console.WriteLine($"[GradeSingle] OpenAI grading successful for WritingId: {ans.WritingId}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GradeSingle] OpenAI grading failed for WritingId: {ans.WritingId}");
+                Console.WriteLine($"[GradeSingle] Error: {ex.Message}");
+                throw; // Re-throw để controller có thể handle
+            }
 
-            SaveFeedback(examId, ans.WritingId, result, userId, ans.AnswerText);
+            // Chỉ save feedback nếu grading thành công và không có error
+            try
+            {
+                SaveFeedback(examId, ans.WritingId, result, userId, ans.AnswerText);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GradeSingle] SaveFeedback failed but grading succeeded: {ex.Message}");
+                // Không throw ở đây vì grading đã thành công, chỉ log lỗi save
+            }
+            
             return result;
         }
 
@@ -106,9 +137,39 @@ namespace WebAPI.Services
             foreach (var ans in answers)
             {
                 var question = _writingRepo.GetById(ans.WritingId)?.WritingQuestion ?? "Unknown question";
-                var result = _openAI.GradeWriting(question, ans.AnswerText, ans.ImageUrl); // ✅ Interface
+                JsonDocument result;
+                
+                try
+                {
+                    result = _openAI.GradeWriting(question, ans.AnswerText, ans.ImageUrl); // ✅ Interface
+                    
+                    // Kiểm tra xem result có chứa error không
+                    if (result.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        var errorMsg = errorProp.GetString() ?? "Unknown error";
+                        Console.WriteLine($"[GradeFull] OpenAI returned error for WritingId {ans.WritingId}: {errorMsg}");
+                        throw new Exception($"OpenAI grading failed for WritingId {ans.WritingId}: {errorMsg}");
+                    }
+                    
+                    Console.WriteLine($"[GradeFull] OpenAI grading successful for WritingId: {ans.WritingId}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[GradeFull] OpenAI grading failed for WritingId: {ans.WritingId}");
+                    Console.WriteLine($"[GradeFull] Error: {ex.Message}");
+                    throw; // Re-throw để controller có thể handle
+                }
 
-                SaveFeedback(examId, ans.WritingId, result, userId, ans.AnswerText);
+                // Chỉ save feedback nếu grading thành công và không có error
+                try
+                {
+                    SaveFeedback(examId, ans.WritingId, result, userId, ans.AnswerText);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[GradeFull] SaveFeedback failed but grading succeeded for WritingId {ans.WritingId}: {ex.Message}");
+                    // Không throw ở đây vì grading đã thành công, chỉ log lỗi save
+                }
 
                 feedbacks.Add(new
                 {
@@ -133,6 +194,8 @@ namespace WebAPI.Services
         {
             try
             {
+                Console.WriteLine($"[SaveFeedback] Starting - ExamId: {examId}, WritingId: {writingId}, UserId: {userId}");
+                
                 // Lấy attempt hiện tại (nếu có)
                 var attemptList = _examService.GetExamAttemptsByUser(userId);
                 var attemptSummary = attemptList.FirstOrDefault(a => a.ExamId == examId);
@@ -141,6 +204,7 @@ namespace WebAPI.Services
 
                 if (attemptSummary == null)
                 {
+                    Console.WriteLine($"[SaveFeedback] No existing attempt found, creating new one for ExamId: {examId}");
                     // Nếu chưa có attempt → tạo mới
                     var dto = new SubmitAttemptDto
                     {
@@ -150,9 +214,11 @@ namespace WebAPI.Services
                     };
 
                     attempt = _examService.SubmitAttempt(dto, userId);
+                    Console.WriteLine($"[SaveFeedback] Created new attempt - AttemptId: {attempt.AttemptId}");
                 }
                 else
                 {
+                    Console.WriteLine($"[SaveFeedback] Found existing attempt - AttemptId: {attemptSummary.AttemptId}");
                     // Nếu attempt tồn tại → luôn ghi đè toàn bộ
                     attempt = _examService.GetAttemptById(attemptSummary.AttemptId)
                               ?? throw new Exception("ExamAttempt not found in database.");
@@ -185,11 +251,13 @@ namespace WebAPI.Services
                 _examService.Save();
 
                 // =============================== FEEDBACK ===============================
+                Console.WriteLine($"[SaveFeedback] Parsing feedback JSON...");
                 var band = feedback.RootElement.GetProperty("band_estimate");
                 var existing = _feedbackRepo.GetByAttemptAndWriting(attempt.AttemptId, writingId);
 
                 if (existing != null)
                 {
+                    Console.WriteLine($"[SaveFeedback] Updating existing feedback - FeedbackId: {existing.FeedbackId}");
                     existing.TaskAchievement = band.GetProperty("task_achievement").GetDecimal();
                     existing.CoherenceCohesion = band.GetProperty("organization_logic").GetDecimal();
                     existing.LexicalResource = band.GetProperty("lexical_resource").GetDecimal();
@@ -203,6 +271,7 @@ namespace WebAPI.Services
                 }
                 else
                 {
+                    Console.WriteLine($"[SaveFeedback] Creating new feedback for AttemptId: {attempt.AttemptId}, WritingId: {writingId}");
                     var entity = new WritingFeedback
                     {
                         AttemptId = attempt.AttemptId,
@@ -220,11 +289,19 @@ namespace WebAPI.Services
                     _feedbackRepo.Add(entity);
                 }
 
+                Console.WriteLine($"[SaveFeedback] Saving changes to database...");
                 _feedbackRepo.SaveChanges();
+                Console.WriteLine($"[SaveFeedback] Successfully saved feedback for WritingId: {writingId}");
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[SaveFeedback] Failed: {ex.Message}");
+                Console.WriteLine($"[SaveFeedback] StackTrace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"[SaveFeedback] InnerException: {ex.InnerException.Message}");
+                }
+                // Không throw để không làm gián đoạn quá trình grading
             }
         }
         private static WritingDTO MapToDto(Writing w) =>

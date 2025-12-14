@@ -9,6 +9,7 @@ import { getAllTags } from "../../Services/TagApi";
 import { uploadFile, validateImageFile, validateDocumentFile, getFileIcon, formatFileSize, validateCloudinaryUrl } from "../../Services/UploadApi";
 import { Image, Send, X, Tag, Upload, Trash2, ImagePlus } from "lucide-react";
 import { marked } from "marked";
+import ContentTextBox from "../../Components/Exam/ContentTextBox.jsx";
 
 export default function EditPost({ onNavigate }) {
   const { postId } = useParams();
@@ -331,15 +332,13 @@ export default function EditPost({ onNavigate }) {
               </div>
 
               <div className="form-group">
-                <textarea
+                <ContentTextBox
+                  label=""
                   id="content"
-                  name="content"
                   value={formData.content}
-                  onChange={handleInputChange}
-                  placeholder="Type whatever you want to describe"
+                  onChange={(value) => setFormData(prev => ({ ...prev, content: value }))}
                   rows={12}
-                  required
-                  className="form-textarea"
+                  placeholder="Type whatever you want to describe"
                 />
               </div>
 

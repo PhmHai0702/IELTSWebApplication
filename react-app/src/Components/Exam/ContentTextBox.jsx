@@ -9,6 +9,7 @@ export default function ContentTextBox({
   onChange,
   rows = 6,
   placeholder,
+  id,
 }) {
   const textareaRef = useRef(null);
   const text = value || "";
@@ -160,6 +161,7 @@ export default function ContentTextBox({
 
       <textarea
         ref={textareaRef}
+        id={id}
         value={text}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}

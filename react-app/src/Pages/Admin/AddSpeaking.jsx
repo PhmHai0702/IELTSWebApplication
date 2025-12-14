@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdminNavbar from "../../Components/Admin/AdminNavbar";
 import * as SpeakingApi from "../../Services/SpeakingApi";
 import * as UploadApi from "../../Services/UploadApi";
+import ContentTextBox from "../../Components/Exam/ContentTextBox.jsx";
 import styles from "./AddSpeaking.module.css";
 import {
   Mic,
@@ -27,7 +28,7 @@ export default function AddSpeaking() {
     examId: exam?.examId ?? exam?.ExamId ?? "",
     speakingType: "Part 1",
     displayOrder: 1,
-    questions: [""], // nhiều câu hỏi trong cùng Part
+    questionsText: "", // Single textarea với nhiều dòng
     imageUrl: "",
     preparationTime: 60,
     speakingTime: 120,
@@ -37,19 +38,55 @@ export default function AddSpeaking() {
   const [status, setStatus] = useState({ icon: null, message: "" });
   const [uploading, setUploading] = useState(false);
 
-  // Nếu có skill (edit mode)
+  // Nếu có skill (edit mode) - Load tất cả questions của task cùng speakingType
   useEffect(() => {
-    if (skill) {
-      setForm({
-        examId: skill.examId ?? exam?.examId,
-        speakingType: skill.speakingType ?? "Part 1",
-        displayOrder: skill.displayOrder ?? 1,
-        questions: [skill.speakingQuestion ?? ""],
-        imageUrl: skill.imageUrl ?? "",
-        preparationTime: skill.preparationTime ?? 60,
-        speakingTime: skill.speakingTime ?? 120,
-        instructions: skill.instructions ?? "",
-      });
+    if (skill && exam?.examId) {
+      const examId = skill.examId ?? exam?.examId;
+      const speakingType = skill.speakingType ?? "Part 1";
+      
+      // Fetch tất cả questions cùng speakingType để edit toàn bộ task
+      SpeakingApi.getByExam(examId)
+        .then((allQuestions) => {
+          const taskQuestions = Array.isArray(allQuestions)
+            ? allQuestions
+                .filter((q) => q.speakingType === speakingType)
+                .sort((a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999))
+            : [];
+          
+          // Combine tất cả questions thành textarea (mỗi dòng = 1 question)
+          const questionsText = taskQuestions
+            .map((q) => q.speakingQuestion || "")
+            .filter((q) => q.trim())
+            .join("\n");
+          
+          // Lấy thông tin từ question đầu tiên
+          const firstQuestion = taskQuestions[0] || skill;
+          
+          setForm({
+            examId: examId,
+            speakingType: speakingType,
+            displayOrder: firstQuestion.displayOrder ?? 1,
+            questionsText: questionsText || skill.speakingQuestion || "",
+            imageUrl: firstQuestion.imageUrl ?? skill.imageUrl ?? "",
+            preparationTime: firstQuestion.preparationTime ?? skill.preparationTime ?? 60,
+            speakingTime: firstQuestion.speakingTime ?? skill.speakingTime ?? 120,
+            instructions: firstQuestion.instructions ?? skill.instructions ?? "",
+          });
+        })
+        .catch((err) => {
+          console.error("Failed to load task questions:", err);
+          // Fallback to single question edit
+          setForm({
+            examId: skill.examId ?? exam?.examId,
+            speakingType: skill.speakingType ?? "Part 1",
+            displayOrder: skill.displayOrder ?? 1,
+            questionsText: skill.speakingQuestion ?? "",
+            imageUrl: skill.imageUrl ?? "",
+            preparationTime: skill.preparationTime ?? 60,
+            speakingTime: skill.speakingTime ?? 120,
+            instructions: skill.instructions ?? "",
+          });
+        });
     }
   }, [skill, exam]);
 
@@ -95,22 +132,12 @@ export default function AddSpeaking() {
     });
   };
 
-  // === MULTI QUESTION HANDLERS ===
-  const addQuestion = () => {
-    setForm({ ...form, questions: [...form.questions, ""] });
-  };
-
-  const removeQuestion = (index) => {
-    setForm({
-      ...form,
-      questions: form.questions.filter((_, i) => i !== index),
-    });
-  };
-
-  const handleQuestionChange = (index, value) => {
-    const updated = [...form.questions];
-    updated[index] = value;
-    setForm({ ...form, questions: updated });
+  // Split questions by newline and filter empty lines
+  const getQuestionsArray = () => {
+    return form.questionsText
+      .split("\n")
+      .map((q) => q.trim())
+      .filter((q) => q.length > 0);
   };
 
   // Upload image
@@ -142,39 +169,86 @@ export default function AddSpeaking() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const questionsArray = getQuestionsArray();
+    if (questionsArray.length === 0) {
+      setStatus({
+        icon: <XCircle color="red" size={16} />,
+        message: "Please enter at least one question.",
+      });
+      return;
+    }
+
     const isEditing = Boolean(skill);
 
-    const payload = {
+    const basePayload = {
       examId: form.examId,
-      speakingQuestion: form.questions[0],
       speakingType: form.speakingType,
       displayOrder: parseInt(form.displayOrder),
     };
 
     try {
       if (isEditing) {
-        // UPDATE 1 CÂU
-        await SpeakingApi.update(skill.speakingId, payload);
+        // UPDATE TOÀN BỘ TASK - Update tất cả questions cùng speakingType
+        const examId = form.examId;
+        const speakingType = form.speakingType;
+        
+        // Fetch tất cả questions hiện tại của task
+        const existingQuestions = await SpeakingApi.getByExam(examId);
+        const taskQuestions = Array.isArray(existingQuestions)
+          ? existingQuestions.filter((q) => q.speakingType === speakingType)
+          : [];
+        
+        // Update hoặc delete questions
+        const newCount = questionsArray.length;
+        const oldCount = taskQuestions.length;
+        
+        // Update existing questions
+        for (let i = 0; i < Math.min(newCount, oldCount); i++) {
+          await SpeakingApi.update(taskQuestions[i].speakingId, {
+            ...basePayload,
+            speakingQuestion: questionsArray[i],
+            displayOrder: basePayload.displayOrder + i,
+          });
+        }
+        
+        // Add new questions if more than existing
+        if (newCount > oldCount) {
+          for (let i = oldCount; i < newCount; i++) {
+            await SpeakingApi.add({
+              ...basePayload,
+              speakingQuestion: questionsArray[i],
+              displayOrder: basePayload.displayOrder + i,
+            });
+          }
+        }
+        
+        // Delete excess questions if fewer than existing
+        if (newCount < oldCount) {
+          for (let i = newCount; i < oldCount; i++) {
+            await SpeakingApi.remove(taskQuestions[i].speakingId);
+          }
+        }
+        
         setStatus({
           icon: <CheckCircle color="green" size={16} />,
-          message: "Speaking updated successfully!",
+          message: `Task ${speakingType} updated successfully! ${newCount} question(s).`,
         });
         setTimeout(() => navigate(-1), 1200);
         return;
       }
 
-      // ADD NHIỀU CÂU (DEFAULT)
-      for (let i = 0; i < form.questions.length; i++) {
+      // ADD NHIỀU CÂU (DEFAULT) - mỗi dòng = 1 question
+      for (let i = 0; i < questionsArray.length; i++) {
         await SpeakingApi.add({
-          ...payload,
-          speakingQuestion: form.questions[i],
-          displayOrder: payload.displayOrder + i,
+          ...basePayload,
+          speakingQuestion: questionsArray[i],
+          displayOrder: basePayload.displayOrder + i,
         });
       }
 
       setStatus({
         icon: <CheckCircle color="green" size={16} />,
-        message: "All questions added successfully!",
+        message: `Successfully added ${questionsArray.length} question(s)!`,
       });
       setTimeout(() => navigate(-1), 1200);
     } catch (err) {
@@ -236,49 +310,25 @@ export default function AddSpeaking() {
           </div>
 
           {/* Instructions */}
-          <div className={styles.group}>
-            <label>Instructions</label>
-            <textarea
-              name="instructions"
-              value={form.instructions}
-              onChange={handleChange}
-              placeholder="Instructions for the speaking task..."
-              rows={3}
-              required
-            />
-          </div>
+          <ContentTextBox
+            label="Instructions"
+            value={form.instructions}
+            onChange={(value) => setForm({ ...form, instructions: value })}
+            rows={3}
+            placeholder="Instructions for the speaking task..."
+          />
 
-          {/* MULTI QUESTIONS */}
-          <div className={styles.group}>
-            <label>Questions</label>
-            {form.questions.map((q, i) => (
-              <div key={i} className={styles.multiQuestionRow}>
-                <textarea
-                  value={q}
-                  onChange={(e) => handleQuestionChange(i, e.target.value)}
-                  placeholder={`Question ${i + 1}`}
-                  rows={2}
-                  required
-                />
-                {form.questions.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeQuestion(i)}
-                    className={styles.removeBtn}
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={addQuestion}
-              className={styles.addBtn}
-            >
-              + Add Another Question
-            </button>
-          </div>
+          {/* MULTI QUESTIONS - Single textarea, each line = 1 question */}
+          <ContentTextBox
+            label="Questions (one per line)"
+            value={form.questionsText}
+            onChange={(value) => setForm({ ...form, questionsText: value })}
+            rows={8}
+            placeholder="Enter questions, one per line:&#10;Where are you from?&#10;Do you like living there?&#10;What do you like most about your hometown?"
+          />
+          <small className={styles.note} style={{ marginTop: "-10px", marginBottom: "10px", display: "block" }}>
+            Each line will be treated as a separate question. Press Enter to create a new question.
+          </small>
 
           {/* Upload & Submit */}
           <div className={styles.actionRow}>
@@ -333,9 +383,19 @@ export default function AddSpeaking() {
             <p>{form.instructions || "(Instructions will appear here)"}</p>
 
             <h4>Questions</h4>
-            {form.questions.map((q, i) => (
-              <p key={i}>• {q || "(Empty question)"} </p>
-            ))}
+            {getQuestionsArray().length > 0 ? (
+              <ul style={{ margin: 0, paddingLeft: "1.5rem" }}>
+                {getQuestionsArray().map((q, i) => (
+                  <li key={i} style={{ marginBottom: "0.5rem", color: "#4b5563" }}>
+                    {q}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ color: "#9ca3af", fontStyle: "italic" }}>
+                (Enter questions above, one per line)
+              </p>
+            )}
           </div>
         </div>
 

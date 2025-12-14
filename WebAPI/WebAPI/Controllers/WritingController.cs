@@ -108,14 +108,24 @@ namespace WebAPI.Controllers
                 if (userIdStr == null) return Unauthorized("User not logged in.");
 
                 int userId = int.Parse(userIdStr);
+                
+                Console.WriteLine($"[GradeWriting] Starting - ExamId: {dto.ExamId}, UserId: {userId}, Mode: {dto.Mode}, AnswersCount: {dto.Answers?.Count ?? 0}");
 
                 var result = _writingService.GradeWriting(dto, userId);
+
+                Console.WriteLine($"[GradeWriting] Grading completed successfully for ExamId: {dto.ExamId}, UserId: {userId}");
 
                 var parsed = JsonDocument.Parse(result.RootElement.GetRawText());
                 return Ok(parsed);
             }
             catch (Exception ex)
             {
+                Console.WriteLine($"[GradeWriting] Error: {ex.Message}");
+                Console.WriteLine($"[GradeWriting] StackTrace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"[GradeWriting] InnerException: {ex.InnerException.Message}");
+                }
                 return StatusCode(500, new { error = ex.Message });
             }
         }
@@ -123,12 +133,37 @@ namespace WebAPI.Controllers
         [Authorize(Roles = "user,admin")]
         public IActionResult GetFeedbackByAttempt(int attemptId)
         {
-            var feedback = _feedbackService.GetByAttemptId(attemptId);
+            var feedbacks = _feedbackService.GetAllByAttemptId(attemptId);
 
-            if (feedback == null)
+            if (feedbacks == null || feedbacks.Count == 0)
                 return NotFound(new { message = "No feedback found for this attempt." });
 
-            return Ok(feedback);
+            // Lấy examId và userId từ attempt đầu tiên
+            var firstFeedback = feedbacks.FirstOrDefault();
+            var examId = firstFeedback?.ExamAttempt?.ExamId ?? 0;
+            var userId = firstFeedback?.ExamAttempt?.UserId ?? 0;
+
+            var response = new
+            {
+                examId,
+                userId,
+                totalTasks = feedbacks.Count,
+                averageOverall = Math.Round(feedbacks.Average(f => f.Overall ?? 0), 1),
+                feedbacks = feedbacks.Select(f => new
+                {
+                    f.WritingId,
+                    f.TaskAchievement,
+                    f.CoherenceCohesion,
+                    f.LexicalResource,
+                    f.GrammarAccuracy,
+                    f.Overall,
+                    f.FeedbackSections,
+                    f.GrammarVocabJson,
+                    f.CreatedAt
+                })
+            };
+
+            return Ok(response);
         }
     }
 }

@@ -70,7 +70,18 @@ namespace WebAPI.Repositories
         {
             return _db.WritingFeedback
                 .AsNoTracking()
+                .Include(f => f.ExamAttempt)
                 .FirstOrDefault(f => f.AttemptId == attemptId);
+        }
+
+        public List<WritingFeedback> GetAllByAttemptId(int attemptId)
+        {
+            return _db.WritingFeedback
+                .AsNoTracking()
+                .Include(f => f.ExamAttempt)
+                .Where(f => f.AttemptId == attemptId)
+                .OrderBy(f => f.WritingId)
+                .ToList();
         }
     }
 }

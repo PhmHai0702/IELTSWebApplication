@@ -83,12 +83,19 @@ export default function ExamManageSkill({
     }
   };
 
-  const getSkillId = (s) =>
-    s.readingId ||
-    s.listeningId ||
-    s.writingId ||
-    s.speakingId ||
-    s.id;
+  const getSkillId = (s) => {
+    // For grouped speaking tasks, use the first question's ID
+    if (s.taskKey && s.firstQuestion) {
+      return s.firstQuestion.speakingId || s.firstQuestion.id;
+    }
+    return (
+      s.readingId ||
+      s.listeningId ||
+      s.writingId ||
+      s.speakingId ||
+      s.id
+    );
+  };
 
   const getQuestionText = (s) =>
     s.readingQuestion ||
@@ -96,6 +103,41 @@ export default function ExamManageSkill({
     s.writingQuestion ||
     s.speakingQuestion ||
     "(no question text)";
+
+  // Group speaking questions by task (speakingType)
+  const groupSpeakingByTask = (speakingList) => {
+    const grouped = {};
+    speakingList.forEach((s) => {
+      const key = s.speakingType || "Unknown";
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+      grouped[key].push(s);
+    });
+    
+    // Convert to array and sort each group by displayOrder
+    return Object.keys(grouped)
+      .map((key) => {
+        const questions = grouped[key].sort(
+          (a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999)
+        );
+        return {
+          taskKey: key,
+          speakingType: key,
+          questions: questions,
+          firstQuestion: questions[0],
+          questionCount: questions.length,
+          displayOrder: questions[0]?.displayOrder ?? 9999,
+        };
+      })
+      .sort((a, b) => {
+        // Sort by Part number (Part 1, Part 2, Part 3)
+        const partA = parseInt(a.speakingType.replace(/\D/g, "")) || 999;
+        const partB = parseInt(b.speakingType.replace(/\D/g, "")) || 999;
+        if (partA !== partB) return partA - partB;
+        return a.displayOrder - b.displayOrder;
+      });
+  };
 
   // LOAD SKILLS
   useEffect(() => {
@@ -110,10 +152,18 @@ export default function ExamManageSkill({
       .getByExam(exam.examId)
       .then((data) => {
         const arr = Array.isArray(data) ? data : [];
-        const sorted = arr.sort(
-          (a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999)
-        );
-        setSkills(sorted);
+        
+        // For Speaking, group by task (speakingType)
+        if (exam.examType?.toLowerCase() === "speaking") {
+          const grouped = groupSpeakingByTask(arr);
+          setSkills(grouped);
+        } else {
+          // For other skills, sort by displayOrder
+          const sorted = arr.sort(
+            (a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999)
+          );
+          setSkills(sorted);
+        }
       })
       .catch(() => setSkills([]))
       .finally(() => setLoading(false));
@@ -232,46 +282,74 @@ export default function ExamManageSkill({
             <div className={styles.skillList}>
               {skills.map((s, i) => {
                 const id = getSkillId(s);
-                const text = getQuestionText(s);
+                
+                // For Speaking tasks, show task info; for others, show question text
+                const isSpeakingTask = examType?.toLowerCase() === "speaking" && s.taskKey;
+                const displayText = isSpeakingTask
+                  ? `${s.speakingType} - ${s.questionCount} question${s.questionCount > 1 ? "s" : ""}`
+                  : getQuestionText(s);
+                const fullText = isSpeakingTask
+                  ? `${s.speakingType} - ${s.questionCount} question${s.questionCount > 1 ? "s" : ""}`
+                  : displayText;
 
                 return (
                   <div
-                    key={id}
+                    key={isSpeakingTask ? s.taskKey : id}
                     className={styles.skillItem}
-                    draggable
-                    onDragStart={() => handleDragStart(i)}
-                    onDragOver={handleDragOver}
-                    onDrop={() => handleDrop(i)}
-                    style={{ cursor: "grab" }}
+                    draggable={!isSpeakingTask}
+                    onDragStart={!isSpeakingTask ? () => handleDragStart(i) : undefined}
+                    onDragOver={!isSpeakingTask ? handleDragOver : undefined}
+                    onDrop={!isSpeakingTask ? () => handleDrop(i) : undefined}
+                    style={{ cursor: isSpeakingTask ? "pointer" : "grab" }}
                   >
-                    <GripVertical
-                      size={18}
-                      style={{ marginRight: 8, opacity: 0.6 }}
-                    />
+                    {!isSpeakingTask && (
+                      <GripVertical
+                        size={18}
+                        style={{ marginRight: 8, opacity: 0.6 }}
+                      />
+                    )}
 
                     <div className={styles.skillText}>
-                      <strong className={styles.skillId}>#{id}</strong>
-                      <span>
-                        {text.length > 120
-                          ? text.slice(0, 120) + "…"
-                          : text}
-                      </span>
+                      {isSpeakingTask ? (
+                        <>
+                          <strong className={styles.skillId}>{s.speakingType}</strong>
+                          <span>{s.questionCount} question{s.questionCount > 1 ? "s" : ""}</span>
+                        </>
+                      ) : (
+                        <>
+                          <strong className={styles.skillId}>#{id}</strong>
+                          <span>
+                            {displayText.length > 120
+                              ? displayText.slice(0, 120) + "…"
+                              : displayText}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <div className={styles.actions}>
-                      <button onClick={() => onEdit(s)} title="Edit">
+                      <button 
+                        onClick={() => {
+                          // For Speaking tasks, pass the first question for editing
+                          const itemToEdit = isSpeakingTask ? s.firstQuestion : s;
+                          onEdit(itemToEdit);
+                        }} 
+                        title="Edit"
+                      >
                         <Pencil size={16} />
                       </button>
 
-                      <button
-                        onClick={() => {
-                          setSkillToDelete(id);
-                          setShowSkillDeletePopup(true);
-                        }}
-                        title="Delete"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      {!isSpeakingTask && (
+                        <button
+                          onClick={() => {
+                            setSkillToDelete(id);
+                            setShowSkillDeletePopup(true);
+                          }}
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

@@ -14,5 +14,6 @@ namespace WebAPI.Repositories
         List<WritingFeedback> GetAll();
         WritingFeedback? GetByAttemptAndWriting(long attemptId, int writingId);
         WritingFeedback? GetByAttemptId(int attemptId);
+        List<WritingFeedback> GetAllByAttemptId(int attemptId);
     }
 }

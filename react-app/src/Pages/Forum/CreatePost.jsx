@@ -9,6 +9,7 @@ import { getAllTags } from "../../Services/TagApi";
 import { uploadFile, validateImageFile, validateDocumentFile, getFileIcon, formatFileSize, validateCloudinaryUrl } from "../../Services/UploadApi";
 import { Image, Send, X, Upload, FileText, File, Trash2, Tag, ImagePlus } from "lucide-react";
 import NotificationPopup from "../../Components/Forum/NotificationPopup";
+import ContentTextBox from "../../Components/Exam/ContentTextBox.jsx";
 
 export default function CreatePost() {
   const navigate = useNavigate();
@@ -336,15 +337,13 @@ export default function CreatePost() {
               </div>
 
               <div className="form-group">
-                <textarea
+                <ContentTextBox
+                  label=""
                   id="content"
-                  name="content"
                   value={formData.content}
-                  onChange={handleInputChange}
-                  placeholder="Type whatever you want to describe"
+                  onChange={(value) => setFormData(prev => ({ ...prev, content: value }))}
                   rows={12}
-                  required
-                  className="form-textarea"
+                  placeholder="Type whatever you want to describe"
                 />
               </div>
 

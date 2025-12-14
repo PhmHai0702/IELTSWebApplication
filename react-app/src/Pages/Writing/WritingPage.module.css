@@ -2,7 +2,10 @@
   padding: 16px;
   max-height: calc(100vh - 80px);
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-gutter: stable both-edges;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .pageTitle {
@@ -117,12 +120,17 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .examCardWrapper {
   position: relative;
   transition: transform 0.25s ease;
-  overflow: visible;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .examCardWrapper:hover {
@@ -137,6 +145,9 @@
   display: flex;
   gap: 6px;
   z-index: 2;
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .featureTag {

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdminNavbar from "../../Components/Admin/AdminNavbar";
 import * as WritingApi from "../../Services/WritingApi";
 import * as UploadApi from "../../Services/UploadApi";
+import ContentTextBox from "../../Components/Exam/ContentTextBox.jsx";
 import styles from "./AddWriting.module.css";
 import {
   FileText,
@@ -171,17 +172,13 @@ export default function AddWriting() {
           </div>
 
           {/* Writing Question */}
-          <div className={styles.group}>
-            <label>Question Content</label>
-            <textarea
-              name="writingQuestion"
-              value={form.writingQuestion}
-              onChange={handleChange}
-              placeholder="Enter writing task or question..."
-              rows={8}
-              required
-            />
-          </div>
+          <ContentTextBox
+            label="Question Content"
+            value={form.writingQuestion}
+            onChange={(value) => setForm({ ...form, writingQuestion: value })}
+            rows={8}
+            placeholder="Enter writing task or question..."
+          />
 
           {/* Upload + Submit cùng hàng */}
           <div className={styles.actionRow}>

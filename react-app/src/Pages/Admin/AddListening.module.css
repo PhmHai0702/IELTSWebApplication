@@ -56,6 +56,25 @@
   margin-bottom: 0.5rem;
 }
 
+/* ===== URL Input ===== */
+.urlInput {
+  width: 100%;
+  padding: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 0.6rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background-color: #fafafa;
+  transition: border 0.2s ease, background 0.2s ease;
+  margin-bottom: 0.5rem;
+}
+
+.urlInput:focus {
+  border-color: #ff9d00;
+  background: #fff;
+  outline: none;
+}
+
 /* ===== Audio Upload Box ===== */
 .uploadBox {
   border: 2px dashed #d1d5db;

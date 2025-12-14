@@ -26,5 +26,10 @@ namespace WebAPI.Services
         {
             return _repo.GetByAttemptId(attemptId);
         }
+
+        public List<WritingFeedback> GetAllByAttemptId(int attemptId)
+        {
+            return _repo.GetAllByAttemptId(attemptId);
+        }
     }
 }
