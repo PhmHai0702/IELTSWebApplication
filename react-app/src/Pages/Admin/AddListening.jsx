@@ -183,7 +183,20 @@ export default function AddListening() {
         <form onSubmit={handleSubmit} className={styles.form}>
           {/* ===== Audio upload ===== */}
           <div className={styles.group}>
-            <label>Upload Audio File</label>
+            <label>Audio URL or Upload File</label>
+
+            {/* Manual URL input */}
+            <input
+              type="text"
+              placeholder="Or enter audio URL directly (e.g., https://example.com/audio.mp3)"
+              value={listeningContent}
+              onChange={(e) => setListeningContent(e.target.value)}
+              className={styles.urlInput}
+            />
+
+            <div style={{ textAlign: "center", margin: "0.5rem 0", color: "#666" }}>
+              OR
+            </div>
 
             <label className={styles.uploadBox}>
               <Upload size={24} className={styles.uploadIcon} />

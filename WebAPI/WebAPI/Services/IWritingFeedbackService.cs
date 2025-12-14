@@ -14,7 +14,8 @@ namespace WebAPI.Services
         /// Lấy 1 feedback cụ thể theo ID.
         /// </summary>
         WritingFeedback? GetById(int id);
-        WritingFeedback? GetByAttemptId(int attemptId);           
+        WritingFeedback? GetByAttemptId(int attemptId);
+        List<WritingFeedback> GetAllByAttemptId(int attemptId);           
 
     }
 }

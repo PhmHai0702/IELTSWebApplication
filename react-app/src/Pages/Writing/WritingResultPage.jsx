@@ -204,38 +204,117 @@ export default function WritingResultPage() {
   useEffect(() => {
     let interval;
     let progressTimer;
+    let retryCount = 0;
+    const MAX_RETRIES = 20; // Giảm số lần retry
+    let shouldStop = false; // Flag để dừng retry khi gặp 404
 
     const fetchFeedback = async () => {
+      // Nếu đã flag stop, không retry nữa
+      if (shouldStop) {
+        clearInterval(interval);
+        clearInterval(progressTimer);
+        setIsLoading(false);
+        return;
+      }
+
       try {
-        const res = await WritingApi.getFeedback(examId, userId);
+        // Ưu tiên dùng attemptId nếu có
+        let res = null;
+        if (attemptId) {
+          try {
+            res = await WritingApi.getFeedbackByAttempt(attemptId);
+            // getFeedbackByAttempt giờ trả về format chuẩn với feedbacks array
+            if (res && res.feedbacks && res.feedbacks.length > 0) {
+              // Response đã đúng format, không cần transform
+            } else {
+              res = null; // Reset để fallback
+            }
+          } catch (err) {
+            // Nếu là 404, không retry nữa
+            if (err?.response?.status === 404) {
+              console.warn("Feedback not found by attemptId (404). Stopping retry.");
+              shouldStop = true;
+              clearInterval(interval);
+              clearInterval(progressTimer);
+              setIsLoading(false);
+              return;
+            }
+            console.warn("Failed to get feedback by attemptId, trying examId/userId:", err);
+            res = null; // Reset để fallback
+          }
+        }
+        
+        // Fallback: dùng examId/userId nếu attemptId không có hoặc fail
+        if (!res || !res.feedbacks || res.feedbacks.length === 0) {
+          try {
+            res = await WritingApi.getFeedback(examId, userId);
+          } catch (err) {
+            // Nếu là 404, không retry nữa
+            if (err?.response?.status === 404) {
+              console.warn("Feedback not found by examId/userId (404). Stopping retry.");
+              shouldStop = true;
+              clearInterval(interval);
+              clearInterval(progressTimer);
+              setIsLoading(false);
+              return;
+            }
+            // Nếu cả 2 đều fail, log và tiếp tục retry (chỉ nếu không phải 404)
+            console.warn("Failed to get feedback by examId/userId:", err);
+            throw err;
+          }
+        }
+
         if (res?.feedbacks?.length > 0) {
           setFeedbackData(res);
           setIsLoading(false);
           clearInterval(interval);
           clearInterval(progressTimer);
+          return;
         }
-      } catch { }
+      } catch (err) {
+        // Bỏ qua nếu đã flag stop
+        if (shouldStop) return;
+
+        // Nếu là 404, dừng retry
+        if (err?.response?.status === 404) {
+          console.warn("Feedback not found (404). Stopping retry.");
+          shouldStop = true;
+          clearInterval(interval);
+          clearInterval(progressTimer);
+          setIsLoading(false);
+          return;
+        }
+
+        retryCount++;
+        console.warn(`Attempt ${retryCount} to fetch feedback failed:`, err?.message || err);
+        
+        // Nếu đã retry quá nhiều lần, dừng lại
+        if (retryCount >= MAX_RETRIES) {
+          console.error("Max retries reached. Stopping feedback fetch.");
+          shouldStop = true;
+          clearInterval(interval);
+          clearInterval(progressTimer);
+          setIsLoading(false);
+        }
+      }
     };
 
     if (isWaiting) {
       setProgress(0);
       progressTimer = setInterval(() => {
-        setProgress((p) => (p < 90 ? p + 5 : p));
+        setProgress((p) => (p < 90 ? p + 2 : p));
       }, 1000);
-      interval = setInterval(fetchFeedback, 2500);
+      interval = setInterval(fetchFeedback, 3000); // Tăng interval lên 3 giây
       fetchFeedback();
     } else {
-      WritingApi.getFeedback(examId, userId).then((res) => {
-        setFeedbackData(res);
-        setIsLoading(false);
-      });
+      fetchFeedback();
     }
 
     return () => {
       clearInterval(interval);
       clearInterval(progressTimer);
     };
-  }, [examId, userId, isWaiting, state]);
+  }, [examId, userId, isWaiting, attemptId, state]);
 
   const handleErrorClick = (event, error) => {
     const rect = event.target.getBoundingClientRect();
